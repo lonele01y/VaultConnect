@@ -1,0 +1,44 @@
+# Rust build artifacts
+contracts/target/
+*.wasm
+
+# Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Environment secrets — NEVER commit these
+.env.local
+.env.*.local
+frontend/.env.local
+frontend/.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Misc
+*.lock.bak
+
+# Committed Stellar CLI binary is platform-specific and large — install via prerequisites instead
+bin/
+
+# Build info / stale dev helpers
+*.tsbuildinfo
+fix-tests.sh
+
+# Planning and Task Markdown files
+task.md
+implementation_plan.md
+walkthrough.md
+*.test.md

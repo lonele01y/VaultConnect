@@ -1,0 +1,5 @@
+name = "vaultconnect"
+compatibility_date = "2024-07-11"
+
+[assets]
+directory = "frontend/out"
