@@ -1,0 +1,28 @@
+{
+  "network": "testnet",
+  "deployedAt": "2026-07-15T21:09:25.396Z",
+  "issuerPublicKey": "GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2",
+  "distributorPublicKey": "GABBUJLBUFTY2X5NBBHXFFWZRLA6F5RTUDWN6ANMC2KXAC4O44T77RH6",
+  "vctAsset": "VCT:GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2",
+  "VCTToken": {
+    "contractId": "CAJBQWAGJI4T3F2B3CAVSIDXIU3PA63K6PLRXRBNUZXG5G3UQURP2YHM",
+    "wasmHash": "",
+    "initTxHash": "SAC wrappers do not require initialization"
+  },
+  "LiquidityPool": {
+    "contractId": "CBNXFUHWH4WQPN6R3ZDKH5S6YUUB2HVEDUPZJN7HJ5XZQRWQLVXSSRIS",
+    "wasmHash": "",
+    "initTxHash": ""
+  },
+  "Bridge": {
+    "contractId": "CBAXH5TLIJIOT25BEQXONMZAM2NQTWCEDPFNNCH3L4NDG72AZ7UHWD2E",
+    "wasmHash": "",
+    "initTxHash": ""
+  },
+  "trustline": {
+    "asset": "VCT",
+    "issuer": "GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2",
+    "limit": "1000000",
+    "setupTxHash": ""
+  }
+}
