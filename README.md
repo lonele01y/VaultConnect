@@ -1,13 +1,18 @@
 <div align="center">
 
+![VaultConnect Banner](./screenshots/desktop_homepage.png)
+
 # 🌌 VaultConnect
 
 **A constant-product AMM on Stellar Soroban — swap, provide liquidity, and watch live on-chain events.**
 
+[![CI/CD](https://github.com/lonele01y/VaultConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/lonele01y/VaultConnect/actions/workflows/ci.yml)
 [![Stellar](https://img.shields.io/badge/Network-Stellar_Testnet-blue?logo=stellar)](https://stellar.org)
 [![Soroban](https://img.shields.io/badge/Smart_Contracts-Soroban-purple?logo=rust)](https://soroban.stellar.org)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js_14-black?logo=next.js)](https://nextjs.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+**Live App:** [https://vaultconnect.tree-wrist-arrival.workers.dev/](https://vaultconnect.tree-wrist-arrival.workers.dev/) &nbsp;|&nbsp; **Demo Video:** [Watch Walkthrough Demo](./screenshots/demo.gif)
 
 </div>
 
@@ -54,7 +59,7 @@ graph TD
 ## 🧰 Tech Stack
 
 - **Contracts:** Rust, Soroban SDK v21
-- **Frontend:** Next.js 14 (App Router), TypeScript, plain CSS (Blue & Indigo theme)
+- **Frontend:** Next.js 14 (App Router), TypeScript, plain CSS
 - **Data/polling:** SWR (2–5s refresh)
 - **Wallet:** Freighter (`@stellar/freighter-api`)
 - **SDK:** `@stellar/stellar-sdk`
@@ -72,7 +77,7 @@ graph TD
 | **Liquidity Pool** | `CBNXFUHWH4WQPN6R3ZDKH5S6YUUB2HVEDUPZJN7HJ5XZQRWQLVXSSRIS` | [view](https://stellar.expert/explorer/testnet/contract/CBNXFUHWH4WQPN6R3ZDKH5S6YUUB2HVEDUPZJN7HJ5XZQRWQLVXSSRIS) |
 | **Router** | `CBAXH5TLIJIOT25BEQXONMZAM2NQTWCEDPFNNCH3L4NDG72AZ7UHWD2E` | [view](https://stellar.expert/explorer/testnet/contract/CBAXH5TLIJIOT25BEQXONMZAM2NQTWCEDPFNNCH3L4NDG72AZ7UHWD2E) |
 
-Issuer / deployer: [`GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2`](https://stellar.expert/explorer/testnet/account/GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2) · VCT asset: `VCT:GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2`
+Issuer / deployer: [`GAWRAP2A...WLF2`](https://stellar.expert/explorer/testnet/account/GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2) · VCT asset: `VCT:GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2`
 
 ---
 
@@ -90,7 +95,7 @@ VaultConnect uses real Soroban cross-contract invocation via `env.invoke_contrac
 ## 👛 Wallet Connection
 
 - Connect / disconnect via Freighter ([`useFreighter`](frontend/hooks/useFreighter.ts)).
-- Session is silently restored if the site is already trusted; an explicit disconnect is remembered in `localStorage` under `vaultconnect_disconnected`.
+- Session is silently restored if the site is already trusted; an explicit disconnect is remembered in `localStorage`.
 - Network is auto-detected (Testnet vs Public) from the wallet.
 
 ---
@@ -116,12 +121,36 @@ The same constant-product math is mirrored client-side in [`lib/amm.ts`](fronten
 
 The swap flow ([`app/swap/page.tsx`](frontend/app/swap/page.tsx)) surfaces four distinct, user-facing states:
 
-1. **Wallet not connected / not installed** → opens the Freighter connect flow (or “not installed” message).
-2. **Invalid amount** → “Enter an amount to swap”.
-3. **Insufficient balance** → “Insufficient {TOKEN} balance” (checked before building a tx).
-4. **User-rejected signature** → “Transaction rejected in wallet”.
+1. **Wallet not connected / not installed** → opens the Freighter connect flow (or "not installed" message).
+2. **Invalid amount** → "Enter an amount to swap".
+3. **Insufficient balance** → "Insufficient {TOKEN} balance" (checked before building a tx).
+4. **User-rejected signature** → "Transaction rejected in wallet".
 
 Plus: loading/pending spinners during submission, trustline errors ([`useTrustline`](frontend/hooks/useTrustline.ts)), and normalized error extraction ([`safeStellarCall`](frontend/lib/safeStellarCall.ts)).
+
+---
+
+## 🖼️ Screenshots
+
+### Desktop Homepage
+
+![Desktop Homepage](./screenshots/desktop_homepage.png)
+
+### Mobile — Dashboard · Swap · Liquidity Pool
+
+<p align="center">
+  <img src="./screenshots/mobile_dashboard.png" alt="Mobile Dashboard" width="32%" />
+  <img src="./screenshots/mobile_swap.png" alt="Mobile Swap" width="32%" />
+  <img src="./screenshots/mobile_pool.png" alt="Mobile Liquidity Pool" width="32%" />
+</p>
+
+### Walkthrough Demo
+
+![VaultConnect walkthrough demo](./screenshots/demo.gif)
+
+### CI/CD Tests
+
+![CI/CD Tests Passed](./screenshots/ci_cd_passed.png)
 
 ---
 
@@ -162,7 +191,7 @@ cd frontend
 npm run build      # output: 'export' → produces frontend/out/
 ```
 
-**Cloudflare Pages settings** (Dashboard → Workers & Pages → Create → Pages → Connect to Git):
+**Cloudflare Pages settings** (Dashboard → Workers & Pages → Create → Pages → Connect to Git → `lonele01y/VaultConnect`):
 
 | Setting | Value |
 | :--- | :--- |
@@ -170,6 +199,14 @@ npm run build      # output: 'export' → produces frontend/out/
 | Framework preset | `Next.js (Static HTML Export)` |
 | Build command | `cd frontend && npm install && npm run build` |
 | Build output directory | `frontend/out` |
+
+The contract addresses are baked into [`lib/stellarReads.ts`](frontend/lib/stellarReads.ts) as defaults, so it works with no env config. To override, add `NEXT_PUBLIC_POOL_CONTRACT_ADDRESS`, `NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS`, `NEXT_PUBLIC_VCT_ISSUER`, `NEXT_PUBLIC_SOROBAN_RPC_URL`, and `NEXT_PUBLIC_HORIZON_URL` in the Pages **Environment variables** (Production) before building.
+
+CLI alternative:
+```bash
+cd frontend && npm run build
+npx wrangler pages deploy out --project-name vaultconnect
+```
 
 ---
 
@@ -184,7 +221,7 @@ vaultconnect-router : 3 passed  (batch_operation, get_contracts, zero-amount pan
 
 **Frontend** — Vitest (`cd frontend && npm test`): 7 passing tests for the AMM quote math in `lib/amm.ts`, including a case asserted against the on-chain `test_swap_output` result (in=100 → out=91).
 
-Both run in CI on every push.
+Both run in CI on every push (`.github/workflows/ci.yml`).
 
 ---
 
