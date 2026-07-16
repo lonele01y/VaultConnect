@@ -239,8 +239,8 @@ impl VaultconnectMatrix {
 #[cfg(test)]
 mod test {
     use super::*;
-    use soroban_sdk::{Env, Address, String};
     use soroban_sdk::testutils::Address as _;
+    use soroban_sdk::{Address, Env, String};
     use vaultconnect_token::{VaultconnectToken, VaultconnectTokenClient};
 
     #[test]
@@ -254,12 +254,22 @@ mod test {
         // Register and initialize Token A
         let token_a_id = env.register_contract(None, VaultconnectToken);
         let token_a = VaultconnectTokenClient::new(&env, &token_a_id);
-        token_a.initialize(&admin, &7, &String::from_str(&env, "Token A"), &String::from_str(&env, "TKNA"));
+        token_a.initialize(
+            &admin,
+            &7,
+            &String::from_str(&env, "Token A"),
+            &String::from_str(&env, "TKNA"),
+        );
 
         // Register and initialize Token B
         let token_b_id = env.register_contract(None, VaultconnectToken);
         let token_b = VaultconnectTokenClient::new(&env, &token_b_id);
-        token_b.initialize(&admin, &7, &String::from_str(&env, "Token B"), &String::from_str(&env, "TKNB"));
+        token_b.initialize(
+            &admin,
+            &7,
+            &String::from_str(&env, "Token B"),
+            &String::from_str(&env, "TKNB"),
+        );
 
         // Register and initialize Matrix AMM pool
         let pool_id = env.register_contract(None, VaultconnectMatrix);
