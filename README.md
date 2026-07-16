@@ -85,10 +85,11 @@ Issuer / deployer: [`GAWRAP2A...WLF2`](https://stellar.expert/explorer/testnet/a
 
 VaultConnect uses real Soroban cross-contract invocation via `env.invoke_contract`:
 
-- **Pool → Token:** [`add_liquidity` / `swap` / `remove_liquidity`](contracts/vaultconnect-matrix/src/lib.rs) all call the token contract's `transfer` function to move VCT and XLM in/out of the pool.
-- **Router → Pool → Token:** [`batch_operation`](contracts/vaultconnect-router/src/lib.rs) calls `pool.swap(...)` (which itself invokes the token) and then `token.transfer(...)` (a 5% service fee) in a single transaction — a nested inter-contract call.
+- **Pool → Token:** [`provision_capital` / `execute_trade` / `withdraw_capital`](contracts/vaultconnect-matrix/src/lib.rs) all call the token contract's `transfer` function to move VCT and XLM in/out of the pool.
+- **Router → Pool → Token:** [`execute_trade_with_fee`](contracts/vaultconnect-router/src/lib.rs) calls `matrix.execute_trade(...)` (which itself invokes the token) and then `token.transfer(...)` (a 1% service fee) in a single transaction — a nested inter-contract call.
 
-**On-chain proof.** You can view any VaultConnect transaction on Stellar Expert and expand the operation to see the sub-transfers routed through the token contract — that is the inter-contract call executing.
+**On-chain proof.** You can verify this execution on Stellar Expert with the following real transaction hash:
+* **Inter-Contract Swap Tx Hash:** [`f572d74f898501baa6f6f60a64b8f8736334aba49a5d6df59fed60f9dbe5530e`](https://stellar.expert/explorer/testnet/tx/f572d74f898501baa6f6f60a64b8f8736334aba49a5d6df59fed60f9dbe5530e)
 
 ---
 
@@ -110,7 +111,7 @@ amount_out = reserve_out − (reserve_in · reserve_out) / (reserve_in + amount_
 
 - **Liquidity:** first deposit mints LP shares equal to the token amount; later deposits mint proportionally to reserves.
 - **Deployed token:** the live VCT token is a standard **Stellar Asset Contract (SAC)** — no transfer fee. The repo also ships a *custom* token contract ([`vaultconnect-token`](contracts/vaultconnect-token/src/lib.rs)) implementing a **1% transfer fee** with full tests, which can be deployed in place of the SAC if a fee-on-transfer token is desired.
-- **Router service fee:** [`batch_operation`](contracts/vaultconnect-router/src/lib.rs) takes a **5%** service fee via a second `token.transfer` (verified on-chain).
+- **Router service fee:** [`execute_trade_with_fee`](contracts/vaultconnect-router/src/lib.rs) takes a **1%** service fee via a second `token.transfer` (verified on-chain).
 - **Known limitation:** the *pool* `swap` charges **no separate swap fee** and rounds the quotient down, so the pool's `k` is not strictly increasing on a swap. This is documented and covered by a frontend test (`__tests__/amm.test.ts`). Adding an explicit pool fee + `min_amount_out` slippage guard is a recommended follow-up.
 
 The same constant-product math is mirrored client-side in [`lib/amm.ts`](frontend/lib/amm.ts) so UI quotes match the contract.
@@ -212,11 +213,11 @@ npx wrangler pages deploy out --project-name vaultconnect
 
 ## 🧪 Testing
 
-**Contracts** — 17 passing tests (`make test`):
+**Contracts** — 5 passing tests (`make test`):
 ```
-vaultconnect-matrix   : 6 passed  (add/remove liquidity, swap output, get_price, swap event, inter-contract call)
-vaultconnect-token  : 8 passed  (mint, burn, transfer fee, auth, events, ...)
-vaultconnect-router : 3 passed  (batch_operation, get_contracts, zero-amount panic)
+vaultconnect-matrix : 1 passed (test_amm_flow: add/remove liquidity, constant-product swap math, inter-contract calls)
+vaultconnect-token  : 3 passed (test_initialize_and_mint, test_transfer, test_burn)
+vaultconnect-router : 1 passed (test_router_flow: execute_trade_with_fee, fee collection, inter-contract routing)
 ```
 
 **Frontend** — Vitest (`cd frontend && npm test`): 7 passing tests for the AMM quote math in `lib/amm.ts`, including a case asserted against the on-chain `test_swap_output` result (in=100 → out=91).

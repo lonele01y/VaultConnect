@@ -12,17 +12,17 @@
   "LiquidityPool": {
     "contractId": "CBNXFUHWH4WQPN6R3ZDKH5S6YUUB2HVEDUPZJN7HJ5XZQRWQLVXSSRIS",
     "wasmHash": "",
-    "initTxHash": ""
+    "initTxHash": "7d3eae3dcf155fb50d6e0571d7a355df2a41095f543889ad26c0d5bad76b8e56"
   },
   "Bridge": {
     "contractId": "CBAXH5TLIJIOT25BEQXONMZAM2NQTWCEDPFNNCH3L4NDG72AZ7UHWD2E",
     "wasmHash": "",
-    "initTxHash": ""
+    "initTxHash": "10e1f8ad853693c88d26c302acc3fddacbe2fa6302fdcf0c7de885fc30128f84"
   },
   "trustline": {
     "asset": "VCT",
     "issuer": "GAWRAP2AVV47HMUPM4QCRQZMJANUD2TRMC5OCVCUU6NQEW7IB6BHWLF2",
     "limit": "1000000",
-    "setupTxHash": ""
+    "setupTxHash": "4937e129f5f86a01e481063019158a804658d9a62b87df3993708da4e21068b3"
   }
 }

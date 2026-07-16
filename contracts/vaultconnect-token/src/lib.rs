@@ -91,3 +91,63 @@ impl VaultconnectToken {
             .unwrap_or(0)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{Env, Address, String};
+    use soroban_sdk::testutils::Address as _;
+
+    #[test]
+    fn test_initialize_and_mint() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let admin = Address::generate(&env);
+        let user = Address::generate(&env);
+        
+        let token_client = VaultconnectTokenClient::new(&env, &env.register_contract(None, VaultconnectToken));
+        
+        token_client.initialize(&admin, &7u32, &String::from_str(&env, "VCT Token"), &String::from_str(&env, "VCT"));
+        
+        assert_eq!(token_client.balance(&user), 0);
+        
+        token_client.mint(&user, &1000i128);
+        assert_eq!(token_client.balance(&user), 1000);
+    }
+
+    #[test]
+    fn test_transfer() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let admin = Address::generate(&env);
+        let user_a = Address::generate(&env);
+        let user_b = Address::generate(&env);
+        
+        let token_client = VaultconnectTokenClient::new(&env, &env.register_contract(None, VaultconnectToken));
+        token_client.initialize(&admin, &7u32, &String::from_str(&env, "VCT Token"), &String::from_str(&env, "VCT"));
+        
+        token_client.mint(&user_a, &1000i128);
+        token_client.transfer(&user_a, &user_b, &400i128);
+        
+        assert_eq!(token_client.balance(&user_a), 600);
+        assert_eq!(token_client.balance(&user_b), 400);
+    }
+
+    #[test]
+    fn test_burn() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let admin = Address::generate(&env);
+        let user = Address::generate(&env);
+        
+        let token_client = VaultconnectTokenClient::new(&env, &env.register_contract(None, VaultconnectToken));
+        token_client.initialize(&admin, &7u32, &String::from_str(&env, "VCT Token"), &String::from_str(&env, "VCT"));
+        
+        token_client.mint(&user, &1000i128);
+        token_client.burn(&user, &300i128);
+        assert_eq!(token_client.balance(&user), 700);
+    }
+}

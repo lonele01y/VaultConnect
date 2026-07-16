@@ -235,3 +235,61 @@ impl VaultconnectMatrix {
         (reserve_a, reserve_b)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{Env, Address, String};
+    use soroban_sdk::testutils::Address as _;
+    use vaultconnect_token::{VaultconnectToken, VaultconnectTokenClient};
+
+    #[test]
+    fn test_amm_flow() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        let admin = Address::generate(&env);
+        let user = Address::generate(&env);
+
+        // Register and initialize Token A
+        let token_a_id = env.register_contract(None, VaultconnectToken);
+        let token_a = VaultconnectTokenClient::new(&env, &token_a_id);
+        token_a.initialize(&admin, &7, &String::from_str(&env, "Token A"), &String::from_str(&env, "TKNA"));
+
+        // Register and initialize Token B
+        let token_b_id = env.register_contract(None, VaultconnectToken);
+        let token_b = VaultconnectTokenClient::new(&env, &token_b_id);
+        token_b.initialize(&admin, &7, &String::from_str(&env, "Token B"), &String::from_str(&env, "TKNB"));
+
+        // Register and initialize Matrix AMM pool
+        let pool_id = env.register_contract(None, VaultconnectMatrix);
+        let pool = VaultconnectMatrixClient::new(&env, &pool_id);
+        pool.initialize(&token_a_id, &token_b_id);
+
+        // Mint initial tokens to user
+        token_a.mint(&user, &100000i128);
+        token_b.mint(&user, &200000i128);
+
+        // Provision capital (Add liquidity)
+        let shares = pool.provision_capital(&user, &10000i128, &20000i128);
+        assert_eq!(shares, 10000); // Constant-product matrix first share is amount_a
+        assert_eq!(token_a.balance(&pool_id), 10000);
+        assert_eq!(token_b.balance(&pool_id), 20000);
+
+        // Execute trade (Swap A for B)
+        // amount_in = 1000
+        // expected out = (1000 * 997 * 20000) / (10000 * 1000 + 1000 * 997)
+        //              = 19940000 / 10997 = 1813.2 => 1813
+        let amount_out = pool.execute_trade(&user, &1000i128, &100i128, &token_a_id);
+        assert_eq!(amount_out, 1813);
+        assert_eq!(token_a.balance(&pool_id), 11000);
+        assert_eq!(token_b.balance(&pool_id), 18187); // 20000 - 1813
+
+        // Reclaim capital (Remove liquidity)
+        let (reclaimed_a, reclaimed_b) = pool.reclaim_capital(&user, &10000i128);
+        assert_eq!(reclaimed_a, 11000);
+        assert_eq!(reclaimed_b, 18187);
+        assert_eq!(token_a.balance(&pool_id), 0);
+        assert_eq!(token_b.balance(&pool_id), 0);
+    }
+}
